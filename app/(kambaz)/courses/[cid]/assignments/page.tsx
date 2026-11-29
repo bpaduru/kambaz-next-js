@@ -1,16 +1,39 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch, FaTrash } from "react-icons/fa";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
+
+type Assignment = {
+    _id: string;
+    title: string;
+    course: string;
+    points: number;
+    due: string;
+    available: string;
+    description: string;
+};
 
 export default function Assignments() {
     const { cid } = useParams();
+    const courseId = String(cid);
     const router = useRouter();
-    const assignments = useAssignmentsStore((state) => state.assignments);
-    const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
-    const courseAssignments = assignments.filter((a) => a.course === cid);
+    const [assignments, setAssignments] = useState<Assignment[]>([]);
     const [confirmId, setConfirmId] = useState<string | null>(null);
+
+    const loadAssignments = async () => {
+        setAssignments(await client.findAssignmentsForCourse(courseId));
+    };
+
+    useEffect(() => {
+        loadAssignments();
+    }, [courseId]);
+
+    const removeAssignment = async (assignmentId: string) => {
+        await client.deleteAssignment(assignmentId);
+        setAssignments(assignments.filter((a) => a._id !== assignmentId));
+        setConfirmId(null);
+    };
 
     return (
         <div id="wd-assignments">
@@ -23,7 +46,7 @@ export default function Assignments() {
                     id="wd-add-assignment"
                     type="button"
                     className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-                    onClick={() => router.push(`/courses/${cid}/assignments/new`)}
+                    onClick={() => router.push(`/courses/${courseId}/assignments/new`)}
                 >
                     <FaPlus /> Assignment
                 </button>
@@ -32,12 +55,12 @@ export default function Assignments() {
                 ASSIGNMENTS 40% of Total
             </h3>
             <ul id="wd-assignment-list" className="m-0 list-none p-0">
-                {courseAssignments.map((assignment) => (
+                {assignments.map((assignment) => (
                     <li key={assignment._id} className="wd-assignment-list-item flex items-center justify-between border-b border-gray-200 p-2">
                         <button
                             type="button"
                             className="wd-assignment-link bg-transparent p-0 text-left text-red-700 underline"
-                            onClick={() => router.push(`/courses/${cid}/assignments/${assignment._id}`)}
+                            onClick={() => router.push(`/courses/${courseId}/assignments/${assignment._id}`)}
                         >
                             {assignment.title}
                         </button>
@@ -59,14 +82,7 @@ export default function Assignments() {
                             <button type="button" className="rounded border px-3 py-1.5 text-sm" onClick={() => setConfirmId(null)}>
                                 No
                             </button>
-                            <button
-                                type="button"
-                                className="rounded bg-red-600 px-3 py-1.5 text-sm text-white"
-                                onClick={() => {
-                                    deleteAssignment(confirmId);
-                                    setConfirmId(null);
-                                }}
-                            >
+                            <button type="button" className="rounded bg-red-600 px-3 py-1.5 text-sm text-white" onClick={() => removeAssignment(confirmId)}>
                                 Yes
                             </button>
                         </div>

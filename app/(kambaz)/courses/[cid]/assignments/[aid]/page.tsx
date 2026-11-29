@@ -1,28 +1,53 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { emptyAssignment, useAssignmentsStore } from "../../../../store/assignmentsStore";
+import * as client from "../../../client";
+
+type Assignment = {
+    _id: string;
+    title: string;
+    course: string;
+    points: number;
+    due: string;
+    available: string;
+    description: string;
+};
+
+const emptyAssignment: Assignment = {
+    _id: "0",
+    title: "New Assignment",
+    course: "",
+    points: 100,
+    due: "2024-06-01",
+    available: "2024-05-25",
+    description: "New Description",
+};
 
 export default function AssignmentEditor() {
     const { cid, aid } = useParams();
+    const courseId = String(cid);
+    const assignmentId = String(aid);
     const router = useRouter();
-    const findAssignment = useAssignmentsStore((state) => state.findAssignment);
-    const addAssignment = useAssignmentsStore((state) => state.addAssignment);
-    const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
+    const isNew = assignmentId === "new";
+    const [assignment, setAssignment] = useState<Assignment>({ ...emptyAssignment, course: courseId });
 
-    const isNew = aid === "new";
-    const existing = !isNew ? findAssignment(String(aid)) : undefined;
-    const [assignment, setAssignment] = useState(
-        existing ?? { ...emptyAssignment, course: String(cid) },
-    );
+    useEffect(() => {
+        if (isNew) return;
+        const load = async () => {
+            const list = await client.findAssignmentsForCourse(courseId);
+            const found = list.find((a: Assignment) => a._id === assignmentId);
+            if (found) setAssignment(found);
+        };
+        load();
+    }, [courseId, assignmentId, isNew]);
 
-    const save = () => {
+    const save = async () => {
         if (isNew) {
-            addAssignment(assignment);
+            await client.createAssignmentForCourse(courseId, assignment);
         } else {
-            updateAssignment(assignment);
+            await client.updateAssignment(assignment);
         }
-        router.push(`/courses/${cid}/assignments`);
+        router.push(`/courses/${courseId}/assignments`);
     };
 
     return (
@@ -78,7 +103,7 @@ export default function AssignmentEditor() {
                 </button>
                 <button
                     type="button"
-                    onClick={() => router.push(`/courses/${cid}/assignments`)}
+                    onClick={() => router.push(`/courses/${courseId}/assignments`)}
                     id="wd-cancel"
                     className="rounded border border-gray-400 px-4 py-2 text-sm"
                 >
