@@ -1,135 +1,116 @@
 "use client";
 import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
-import * as client from "../courses/client";
+import {
+    emptyCourse,
+    useCoursesStore,
+    type Course,
+} from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
-
-type Course = {
-    _id: string;
-    name: string;
-    number: string;
-    startDate: string;
-    endDate: string;
-    department: string;
-    credits: number;
-    description: string;
-    image: string;
-};
-
-const emptyCourse: Course = {
-    _id: "0",
-    name: "New Course",
-    number: "New Number",
-    startDate: "2023-09-10",
-    endDate: "2023-12-15",
-    department: "D123",
-    credits: 4,
-    description: "New Description",
-    image: "/images/reactjs.jpg",
-};
+import * as client from "../courses/client";
 
 export default function Dashboard() {
-    const [allCourses, setAllCourses] = useState<Course[]>([]);
-    const [myCourses, setMyCourses] = useState<Course[]>([]);
-    const [showAllCourses, setShowAllCourses] = useState(true);
+    const courses = useCoursesStore((state) => state.courses);
+    const setCourses = useCoursesStore((state) => state.setCourses);
     const [course, setCourse] = useState<Course>(emptyCourse);
+    const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
     const { currentUser } = useAccountContext();
 
-    const loadCourses = async () => {
-        try {
-            const all = await client.fetchAllCourses();
-            setAllCourses(all);
-            if (currentUser) {
-                setMyCourses(await client.findMyCourses());
-            }
-        } catch {
-            setAllCourses([]);
+    const reload = async () => {
+        setCourses(await client.fetchAllCourses());
+        if (currentUser) {
+            const mine = await client.findMyCourses();
+            setEnrolledIds(mine.map((item: { _id: string }) => item._id));
+        } else {
+            setEnrolledIds([]);
         }
     };
 
     useEffect(() => {
-        loadCourses();
+        reload();
     }, [currentUser]);
 
-    const visibleCourses = currentUser && !showAllCourses ? myCourses : allCourses;
-
-    const addCourse = async () => {
-        try {
-            await client.createCourse(course);
-            await loadCourses();
-        } catch {
-            /* not signed in, or server down */
-        }
+    const onAddCourse = async () => {
+        await client.createCourse(course);
+        await reload();
     };
 
-    const updateCourse = async () => {
+    const onUpdateCourse = async () => {
         await client.updateCourse(course);
-        await loadCourses();
+        await reload();
     };
 
-    const deleteCourse = async (courseId: string) => {
+    const onDeleteCourse = async (courseId: string) => {
         await client.deleteCourse(courseId);
-        await loadCourses();
-    };
-
-    const isEnrolled = (courseId: string) => myCourses.some((c) => c._id === courseId);
-
-    const toggleEnrollment = async (courseId: string) => {
-        if (!currentUser) return;
-        if (isEnrolled(courseId)) {
-            await client.unenrollFromCourse(currentUser._id, courseId);
-        } else {
-            await client.enrollIntoCourse(currentUser._id, courseId);
-        }
-        await loadCourses();
+        await reload();
     };
 
     return (
         <div id="wd-dashboard">
-            <div className="flex items-center justify-between">
-                <h1 id="wd-dashboard-title" className="text-white">Dashboard</h1>
-                {currentUser && (
-                    <button
-                        type="button"
-                        id="wd-enrollments-toggle"
-                        className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-                        onClick={() => setShowAllCourses(!showAllCourses)}
-                    >
-                        Enrollments
-                    </button>
-                )}
-            </div>
+            <h1 id="wd-dashboard-title">Dashboard</h1>
             <hr />
-            <h5 className="flex flex-wrap items-center gap-2 text-white">
+            <h5 className="flex flex-wrap items-center gap-2">
                 New Course
-                <button type="button" className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white" id="wd-add-new-course-click" onClick={addCourse}>
+                <button
+                    type="button"
+                    className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+                    id="wd-add-new-course-click"
+                    onClick={onAddCourse}
+                >
                     Add
                 </button>
-                <button type="button" className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium" id="wd-update-course-click" onClick={updateCourse}>
+                <button
+                    type="button"
+                    className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
+                    id="wd-update-course-click"
+                    onClick={onUpdateCourse}
+                >
                     Update
                 </button>
             </h5>
-            <input className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5" value={course.name} onChange={(e) => setCourse({ ...course, name: e.target.value })} id="wd-course-name" />
-            <textarea className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5" rows={3} value={course.description} onChange={(e) => setCourse({ ...course, description: e.target.value })} id="wd-course-description" />
-            <input className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5" value={course.number} onChange={(e) => setCourse({ ...course, number: e.target.value })} id="wd-course-number" placeholder="Course number" />
-            <input type="date" className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5" value={course.startDate} onChange={(e) => setCourse({ ...course, startDate: e.target.value })} id="wd-course-start-date" />
+            <input
+                className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+                value={course.name}
+                onChange={(e) => setCourse({ ...course, name: e.target.value })}
+                id="wd-course-name"
+            />
+            <textarea
+                className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+                rows={3}
+                value={course.description}
+                onChange={(e) => setCourse({ ...course, description: e.target.value })}
+                id="wd-course-description"
+            />
+            <input
+                className="mb-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+                value={course.number}
+                onChange={(e) => setCourse({ ...course, number: e.target.value })}
+                id="wd-course-number"
+                placeholder="Course number"
+            />
+            <input
+                type="date"
+                className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+                value={course.startDate}
+                onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
+                id="wd-course-start-date"
+            />
             <hr />
-            <h2 id="wd-dashboard-published" className="text-white">Published Courses ({visibleCourses.length})</h2>
+            <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
             <hr />
-            <div id="wd-dashboard-courses" className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {visibleCourses.map((c) => (
-                    <div key={c._id} className="flex flex-col gap-2">
-                        <CourseCard course={c} onEdit={() => setCourse(c)} onDelete={() => deleteCourse(c._id)} />
-                        {currentUser && (
-                            <button
-                                type="button"
-                                className={isEnrolled(c._id) ? "rounded bg-red-600 px-3 py-1 text-sm font-medium text-white" : "rounded bg-green-600 px-3 py-1 text-sm font-medium text-white"}
-                                onClick={() => toggleEnrollment(c._id)}
-                            >
-                                {isEnrolled(c._id) ? "Unenroll" : "Enroll"}
-                            </button>
-                        )}
-                    </div>
+            <div
+                id="wd-dashboard-courses"
+                className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            >
+                {courses.map((c) => (
+                    <CourseCard
+                        key={c._id}
+                        course={c}
+                        enrolledIds={enrolledIds}
+                        onChange={reload}
+                        onEdit={() => setCourse(c)}
+                        onDelete={() => onDeleteCourse(c._id)}
+                    />
                 ))}
             </div>
         </div>
