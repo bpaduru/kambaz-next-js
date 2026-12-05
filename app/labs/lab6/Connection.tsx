@@ -6,7 +6,7 @@ export default function Connection() {
     const [status, setStatus] = useState("Click to read the connection status.");
 
     const checkConnection = async () => {
-        const response = await fetch(`${HTTP_SERVER}/lab6/connection`);
+        const response = await fetch(`${HTTP_SERVER}/lab6/status`);
         const data = await response.json();
         setStatus(data.message);
     };
