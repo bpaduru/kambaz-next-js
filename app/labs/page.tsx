@@ -24,7 +24,7 @@ export default function Labs() {
             </a>
             <br />
             <a
-                href="https://webdev-server-nb5b.onrender.com"
+                href="https://webdev-server-ch6-ma2y.onrender.com"
                 id="wd-server-url"
                 target="_blank"
                 rel="noreferrer"
@@ -46,6 +46,9 @@ export default function Labs() {
                 </li>
                 <li>
                     <Link href="/labs/lab5">Lab 5: HTTP Servers</Link>
+                </li>
+                <li>
+                    <Link href="/labs/lab6">Lab 6: MongoDB</Link>
                 </li>
             </ul>
         </div>
