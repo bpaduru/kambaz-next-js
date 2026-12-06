@@ -1,0 +1,22 @@
+export type Quiz = {
+    _id: string;
+    course: string;
+    title: string;
+    description: string;
+    quizType: "GRADED_QUIZ" | "PRACTICE_QUIZ" | "GRADED_SURVEY" | "UNGRADED_SURVEY";
+    points: number;
+    assignmentGroup: "QUIZZES" | "EXAMS" | "ASSIGNMENTS" | "PROJECT";
+    shuffleAnswers: boolean;
+    timeLimit: number;
+    multipleAttempts: boolean;
+    howManyAttempts: number;
+    showCorrectAnswers: string;
+    accessCode: string;
+    oneQuestionAtATime: boolean;
+    webcamRequired: boolean;
+    lockQuestionsAfterAnswering: boolean;
+    dueDate?: string;
+    availableDate?: string;
+    untilDate?: string;
+    published: boolean;
+};

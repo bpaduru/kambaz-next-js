@@ -6,6 +6,7 @@ const COURSES_API = `${HTTP_SERVER}/api/courses`;
 const USERS_API = `${HTTP_SERVER}/api/users`;
 const MODULES_API = `${HTTP_SERVER}/api/modules`;
 const ASSIGNMENTS_API = `${HTTP_SERVER}/api/assignments`;
+const QUIZZES_API = `${HTTP_SERVER}/api/quizzes`;
 
 export const fetchAllCourses = async () => {
     const { data } = await axios.get(COURSES_API);
@@ -93,5 +94,62 @@ export const updateAssignment = async (assignment: { _id: string }) => {
 
 export const deleteAssignment = async (assignmentId: string) => {
     const { data } = await axios.delete(`${ASSIGNMENTS_API}/${assignmentId}`);
+    return data;
+};
+
+export const findQuizzesForCourse = async (courseId: string) => {
+    const { data } = await axios.get(`${COURSES_API}/${courseId}/quizzes`);
+    return data;
+};
+
+export const createQuizForCourse = async (courseId: string, quiz: unknown) => {
+    const { data } = await axios.post(`${COURSES_API}/${courseId}/quizzes`, quiz);
+    return data;
+};
+
+export const findQuizById = async (quizId: string) => {
+    const { data } = await axios.get(`${QUIZZES_API}/${quizId}`);
+    return data;
+};
+
+export const updateQuiz = async (quiz: { _id: string } & Record<string, unknown>) => {
+    const { data } = await axios.put(`${QUIZZES_API}/${quiz._id}`, quiz);
+    return data;
+};
+
+export const deleteQuiz = async (quizId: string) => {
+    const { data } = await axios.delete(`${QUIZZES_API}/${quizId}`);
+    return data;
+};
+
+export const findQuestionsForQuiz = async (quizId: string) => {
+    const { data } = await axios.get(`${QUIZZES_API}/${quizId}/questions`);
+    return data;
+};
+
+export const createQuestionForQuiz = async (quizId: string, question: unknown) => {
+    const { data } = await axios.post(`${QUIZZES_API}/${quizId}/questions`, question);
+    return data;
+};
+
+export const updateQuestion = async (question: { _id: string } & Record<string, unknown>) => {
+    const { data } = await axios.put(`${HTTP_SERVER}/api/questions/${question._id}`, question);
+    return data;
+};
+
+export const deleteQuestion = async (quizId: string, questionId: string) => {
+    const { data } = await axios.delete(`${QUIZZES_API}/${quizId}/questions/${questionId}`);
+    return data;
+};
+
+const axiosWithCredentialsAttempts = axios.create({ withCredentials: true });
+
+export const findMyAttempt = async (quizId: string) => {
+    const { data } = await axiosWithCredentialsAttempts.get(`${QUIZZES_API}/${quizId}/attempts/mine`);
+    return data;
+};
+
+export const submitAttempt = async (quizId: string, answers: Record<string, string>) => {
+    const { data } = await axiosWithCredentialsAttempts.post(`${QUIZZES_API}/${quizId}/attempts`, { answers });
     return data;
 };

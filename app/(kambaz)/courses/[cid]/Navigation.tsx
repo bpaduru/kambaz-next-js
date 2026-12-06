@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import "../../kambaz.css";
 
 const LINKS = [
     { segment: "home", id: "wd-course-home-link", label: "Home" },
@@ -19,23 +18,18 @@ export default function CourseNavigation({ cid }: { cid: string }) {
     const pathname = usePathname() ?? "";
     const inCourse = pathname.startsWith(`/courses/${cid}`);
     return (
-        <div id="wd-courses-navigation" className="wd list-group rounded-none text-lg">
+        <div id="wd-courses-navigation" className="mb-4 flex flex-wrap gap-4 border-b border-neutral-300 pb-2 text-lg">
             {LINKS.map(({ segment, id, label }) => {
                 const href = `/courses/${cid}/${segment}`;
                 const active = inCourse
-                    ? pathname === href ||
-                    (segment !== "home" && pathname.startsWith(href))
+                    ? pathname === href || (segment !== "home" && pathname.startsWith(href))
                     : segment === "home";
                 return (
                     <Link
                         key={id}
                         href={href}
                         id={id}
-                        className={
-                            active
-                                ? "list-group-item active border-0"
-                                : "list-group-item border-0 text-red-600"
-                        }
+                        className={active ? "font-semibold text-black no-underline" : "text-red-600 no-underline"}
                     >
                         {label}
                     </Link>
