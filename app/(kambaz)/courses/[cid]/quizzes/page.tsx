@@ -36,6 +36,7 @@ export default function Quizzes() {
     const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({});
     const [scores, setScores] = useState<Record<string, number | null>>({});
     const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
+    const [sortSubmenuOpen, setSortSubmenuOpen] = useState(false);
     const [sortBy, setSortBy] = useState<"name" | "due" | "available">("name");
 
     const loadQuizzes = async () => {
@@ -83,6 +84,16 @@ export default function Quizzes() {
         await loadQuizzes();
     };
 
+    const closeMenu = () => {
+        setMenuOpenFor(null);
+        setSortSubmenuOpen(false);
+    };
+
+    const applySort = (next: "name" | "due" | "available") => {
+        setSortBy(next);
+        closeMenu();
+    };
+
     const sortedQuizzes = [...quizzes].sort((a, b) => {
         if (sortBy === "name") return a.title.localeCompare(b.title);
         if (sortBy === "due") {
@@ -95,23 +106,8 @@ export default function Quizzes() {
 
     return (
         <div id="wd-quizzes">
-            <div className="mb-3 flex items-center justify-between">
-                <div>
-                    <label htmlFor="wd-sort-quizzes" className="me-2 text-sm font-medium">
-                        Sort by
-                    </label>
-                    <select
-                        id="wd-sort-quizzes"
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as "name" | "due" | "available")}
-                        className="rounded border border-neutral-300 px-2 py-1 text-sm"
-                    >
-                        <option value="name">Name</option>
-                        <option value="due">Due Date</option>
-                        <option value="available">Available Date</option>
-                    </select>
-                </div>
-                {isFaculty && (
+            {isFaculty && (
+                <div className="mb-3 flex justify-end">
                     <button
                         type="button"
                         id="wd-add-quiz-btn"
@@ -120,8 +116,8 @@ export default function Quizzes() {
                     >
                         <FaPlus /> Quiz
                     </button>
-                )}
-            </div>
+                </div>
+            )}
 
             {quizzes.length === 0 && (
                 <p id="wd-no-quizzes-message">
@@ -162,13 +158,17 @@ export default function Quizzes() {
                                 <div className="relative">
                                     <button
                                         type="button"
-                                        onClick={() => setMenuOpenFor(menuOpenFor === quiz._id ? null : quiz._id)}
+                                        id={`wd-quiz-menu-${quiz._id}`}
+                                        onClick={() => {
+                                            setMenuOpenFor(menuOpenFor === quiz._id ? null : quiz._id);
+                                            setSortSubmenuOpen(false);
+                                        }}
                                         className="px-2 text-xl"
                                     >
                                         ⋮
                                     </button>
                                     {menuOpenFor === quiz._id && (
-                                        <div className="absolute right-0 z-10 w-40 rounded border border-neutral-200 bg-white shadow">
+                                        <div className="absolute right-0 z-10 w-44 rounded border border-neutral-200 bg-white shadow">
                                             <button
                                                 type="button"
                                                 className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-100"
@@ -192,11 +192,40 @@ export default function Quizzes() {
                                             </button>
                                             <button
                                                 type="button"
+                                                id={`wd-sort-submenu-${quiz._id}`}
                                                 className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-100"
-                                                onClick={() => setMenuOpenFor(null)}
+                                                onClick={() => setSortSubmenuOpen(!sortSubmenuOpen)}
                                             >
-                                                Sort (see dropdown above)
+                                                Sort ▸
                                             </button>
+                                            {sortSubmenuOpen && (
+                                                <div className="border-t border-neutral-200">
+                                                    <button
+                                                        type="button"
+                                                        id="wd-sort-by-name"
+                                                        className="block w-full px-5 py-2 text-left text-sm hover:bg-neutral-100"
+                                                        onClick={() => applySort("name")}
+                                                    >
+                                                        Name
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        id="wd-sort-by-due"
+                                                        className="block w-full px-5 py-2 text-left text-sm hover:bg-neutral-100"
+                                                        onClick={() => applySort("due")}
+                                                    >
+                                                        Due Date
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        id="wd-sort-by-available"
+                                                        className="block w-full px-5 py-2 text-left text-sm hover:bg-neutral-100"
+                                                        onClick={() => applySort("available")}
+                                                    >
+                                                        Available Date
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
