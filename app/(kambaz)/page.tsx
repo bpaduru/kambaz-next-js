@@ -8,7 +8,7 @@ export default function ProjectLandingPage() {
 
             <h2 className="mb-2 text-lg font-semibold text-white">Team</h2>
             <p id="wd-team-member" className="mb-6 text-neutral-200">
-                Bimbasri Paduru — Section 02
+                Bimbasri Paduru — Section 09
             </p>
 
             <h2 className="mb-2 text-lg font-semibold text-white">Repositories</h2>
